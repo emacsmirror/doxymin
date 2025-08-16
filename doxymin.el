@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ;;; -*-emacs-lisp-*-
 ;;; doxymin.el --- ELisp package for making doxygen related stuff easier.
 ;;
@@ -94,35 +95,39 @@ If nil, then a default template based on the current style as indicated
 by `doxymin-doxygen-style' will be used.
 
 For help with tempo templates, see http://www.lysator.liu.se/~davidk/elisp/"
-  :type 'list
+  :type '(sexp)
   :group 'doxymin)
 
 (defcustom doxymin-function-comment-template
   nil
-  "A tempo template to insert for `doxymin-insert-function-comment'.
+  "A tempo template to insert for \=doxymin-insert-function-comment\=.
 If nil, then a default template based on the current style as
-indicated by `doxymin-doxygen-style' will be used.  Note that the
-function `doxymin-find-next-func' is available to you... it returns
+indicated by \=doxymin-doxygen-style\= will be used.  Note that the
+function \=doxymin-find-next-func\= is available to you... it returns
 an assoc list with the function's name, argument list (BUG: may be
-incorrect for parameters that require parentheses), and return
+incorrect for parameters that require parentheses), thrown exceptions and return
 value:
 
-(cdr (assoc 'func (doxymin-find-next-func))) is the function name (string).
-(cdr (assoc 'args (doxymin-find-next-func))) is a list of arguments.
-(cdr (assoc 'throws (doxymin-find-next-func))) is a list of thrown exceptions.
-(cdr (assoc 'return (doxymin-find-next-func))) is the return type (string).
+(cdr (assoc (quote func) (doxymin-find-next-func)))
+  -> function name (string).
+(cdr (assoc (quote args) (doxymin-find-next-func)))
+  -> list of arguments.
+(cdr (assoc (quote throws) (doxymin-find-next-func)))
+  -> list of thrown exceptions.
+(cdr (assoc (quote return) (doxymin-find-next-func)))
+  -> return type (string).
 
 The argument list is a list of strings.
 
 For help with tempo templates, see http://www.lysator.liu.se/~davidk/elisp/"
-  :type 'list
+  :type '(sexp)
   :group 'doxymin)
 
 (defcustom doxymin-void-types
   "void"
   "String with void-kind variable types.  Extend this string if there
 are typedefs of void.  Example: \"void tVOID\"."
-  :type 'string
+  :type '(string)
   :group 'doxymin)
 
 
@@ -597,12 +602,11 @@ declarations."
      ;; parenthesis first then comma. there must exist a closing parenthesis
      (t
       ;; cut off the (...) part
-      (save-excursion
-        ;; create temporary buffer
-        (set-buffer (get-buffer-create "*doxymin-scratch*"))
+      ;; create temporary buffer
+      (with-current-buffer "*doxymin-scratch*"
         (erase-buffer)
         (insert args-string)
-        (beginning-of-buffer)
+        (goto-char (point-min))
         (search-forward "(")
         (prog1
             (let ((depth 1)
@@ -681,7 +685,7 @@ and new-line characters cut off."
     (let ((eol (progn (end-of-line) (point))))
       (string= (buffer-substring-no-properties (- eol 1) eol) ";"))))
 
-(defun doxymin--get-throws-implementation (func-beg func-end)
+(defun doxymin--get-throws-implementation (func-end)
   (let ((throws (cl-loop while (re-search-forward "throw " func-end t)
                          collect
                          (buffer-substring-no-properties
@@ -702,18 +706,17 @@ and new-line characters cut off."
       (let ((func-end (progn (re-search-forward "{" nil t)
                               (backward-char 1)
                               (forward-list)
-                              (point)))
-             (func-beg (progn (backward-list)
                               (point))))
-        (doxymin--get-throws-implementation func-beg func-end)))))
+        (backward-list)
+        (doxymin--get-throws-implementation func-end)))))
 
 
 (defun doxymin-find-next-func ()
   "Returns a list describing next function declaration, or nil if not found.
 
-(cdr (assoc 'func (doxymin-find-next-func))) is the function name (string).
-(cdr (assoc 'args (doxymin-find-next-func))) is a list of arguments.
-(cdr (assoc 'return (doxymin-find-next-func))) is the return type (string).
+(cdr (assoc (quote func) (doxymin-find-next-func))) -> function name (string).
+(cdr (assoc (quote args) (doxymin-find-next-func))) -> list of arguments.
+(cdr (assoc (quote return) (doxymin-find-next-func))) -> return type (string).
 
 The argument list is a list of strings."
   (interactive)
