@@ -2,6 +2,7 @@
 ;;; -*-emacs-lisp-*-
 ;;; doxymin.el --- ELisp package for making doxygen related stuff easier.
 ;;
+;; Version 0.0.1
 ;;
 ;; Copyright (C) 2025 Lorenz Schwab
 ;;
@@ -45,7 +46,7 @@
 ;; - GNU Emacs 30.1
 ;;
 ;; To submit a problem report, request a feature or get support, please
-;; open an issue at https://github.com/L0ren2/doxymin
+;; open an issue at https://gitlab.com/L0ren2/doxymin
 
 
 (provide 'doxymin)
@@ -140,7 +141,7 @@ are typedefs of void.  Example: \"void tVOID\"."
   ;; All of the following text shows up in the "mode help" (C-h m)
   "Minor mode for creating Doxygen documentation.
 To submit a problem report, request a feature or get support, please
-open an issue at https://github.com/L0ren2/doxymin
+open an issue at https://gitlab.com/L0ren2/doxymin
 
 To see what version of doxymin you are running, enter
 `\\[doxymin-version]'.
