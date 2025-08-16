@@ -1,8 +1,7 @@
-;; -*- lexical-binding: t; -*-
-;;; -*-emacs-lisp-*-
-;;; doxymin.el --- ELisp package for making doxygen related stuff easier.
+;;; doxymin.el --- create doxygen style docs the easy way. -*- lexical-binding: t -*-
 ;;
 ;; Version 0.0.1
+;; Package-Requires: (())
 ;;
 ;; Copyright (C) 2025 Lorenz Schwab
 ;;
@@ -26,8 +25,8 @@
 ;; along with this program; if not, write to the Free Software
 ;; Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 ;;
-
-;; Commentary:
+
+;;; Commentary:
 ;;
 ;; - Put (require 'doxymin) in your .emacs
 ;;
@@ -47,22 +46,23 @@
 ;;
 ;; To submit a problem report, request a feature or get support, please
 ;; open an issue at https://gitlab.com/L0ren2/doxymin
-
+
+;;; Code:
 
 (provide 'doxymin)
 
 (require 'custom)
 (require 'tempo)
 
-(defconst doxymin-version "0.0"
-  "Doxymin version number")
+(defconst doxymin-version "0.0.1"
+  "Doxymin version number.")
 (defun doxymin-version ()
   "Report the current version of doxymin in the minibuffer."
   (interactive)
   (message "Using doxymin version %s" doxymin-version))
 
 (defgroup doxymin nil
-  "Create Doxygen comments"
+  "Create Doxygen comments."
   :group 'tools)
 
 (defcustom doxymin-doxygen-style
@@ -101,21 +101,21 @@ For help with tempo templates, see http://www.lysator.liu.se/~davidk/elisp/"
 
 (defcustom doxymin-function-comment-template
   nil
-  "A tempo template to insert for \=doxymin-insert-function-comment\=.
+  "A tempo template to insert for \=`doxymin-insert-function-comment'\=.
 If nil, then a default template based on the current style as
-indicated by \=doxymin-doxygen-style\= will be used.  Note that the
-function \=doxymin-find-next-func\= is available to you... it returns
+indicated by \=`doxymin-doxygen-style'\= will be used.  Note that the
+function \=`doxymin-find-next-func'\= is available to you... it returns
 an assoc list with the function's name, argument list (BUG: may be
 incorrect for parameters that require parentheses), thrown exceptions and return
 value:
 
-(cdr (assoc (quote func) (doxymin-find-next-func)))
+\(cdr (assoc (quote func) (doxymin-find-next-func)))
   -> function name (string).
-(cdr (assoc (quote args) (doxymin-find-next-func)))
+\(cdr (assoc (quote args) (doxymin-find-next-func)))
   -> list of arguments.
-(cdr (assoc (quote throws) (doxymin-find-next-func)))
+\(cdr (assoc (quote throws) (doxymin-find-next-func)))
   -> list of thrown exceptions.
-(cdr (assoc (quote return) (doxymin-find-next-func)))
+\(cdr (assoc (quote return) (doxymin-find-next-func)))
   -> return type (string).
 
 The argument list is a list of strings.
@@ -126,15 +126,15 @@ For help with tempo templates, see http://www.lysator.liu.se/~davidk/elisp/"
 
 (defcustom doxymin-void-types
   "void"
-  "String with void-kind variable types.  Extend this string if there
-are typedefs of void.  Example: \"void tVOID\"."
+  "String with void types.  Extend this string if there are typedefs of void.
+Example: \"void tVOID\"."
   :type '(string)
   :group 'doxymin)
 
 
 ;; Minor mode implementation
 
-(defvar doxymin-mode nil "nil disables doxymin, non-nil enables.")
+(defvar doxymin-mode nil "Nil disables doxymin, non-nil enables.")
 (make-variable-buffer-local 'doxymin-mode)
 
 (defun doxymin-mode (&optional arg)
@@ -147,7 +147,8 @@ To see what version of doxymin you are running, enter
 `\\[doxymin-version]'.
 
 Key bindings:
-\\{doxymin-mode-map}"
+\\{doxymin-mode-map}
+Optional argument ARG if positive, enable `doxymin-mode'."
   (interactive "P")
   (setq doxymin-mode
         (if (null arg)
@@ -237,6 +238,7 @@ Key bindings:
   "Default C++!-style template for a blank single line doxygen comment.")
 
 (defun doxymin-doxygen-command-char ()
+  "Return the doxygen command character for the selected doxygen style."
   (cond
    (doxymin-command-character doxymin-command-character)
    ((string= doxymin-doxygen-style "JavaDoc") "@")
@@ -247,7 +249,7 @@ Key bindings:
    (t "@")))
 
 (defun doxymin--user-mail-address ()
-  "Return the user's email address"
+  "Return the user's email address."
   (or
    (and (and (fboundp 'user-mail-address) (user-mail-address))
         (list 'l "<" (user-mail-address) ">"))
@@ -255,6 +257,7 @@ Key bindings:
         (list 'l "<" user-mail-address ">"))))
 
 (defun doxymin--spaced-user-name ()
+  "Append a space to the user's name if it is not empty."
   (concat (user-full-name)
           (if (string= "" (user-full-name)) "" " ")))
 
@@ -343,7 +346,7 @@ Key bindings:
 
 
 (defun doxymin-parm-tempo-element (parms)
-  "Inserts tempo elements for the given parms in the given style."
+  "Insert tempo elements for the given PARMS in the given style."
   (if parms
       (let ((prompt (concat "Parameter " (car parms) ": ")))
         (cond
@@ -372,7 +375,7 @@ Key bindings:
     nil))
 
 (defun doxymin-throws-tempo-element (throws)
-  "Inserts tempo elements for the throws declarations in the given style"
+  "Insert tempo elements for the THROWS declarations in the given style."
   (if throws
       (let ((prompt (concat "Throws " (car throws) ": ")))
         (cond
@@ -414,7 +417,7 @@ Key bindings:
                  "return " (p "Returns: ") > n)))
         ;; "!<" '>)
         (progn
-          (error "Can't find next function declaration.")
+          (error "Can't find next function declaration")
           nil))))
   "Default Fortran-style template for function documentation.")
 
@@ -436,7 +439,7 @@ Key bindings:
                  "return " (p "Returns: ") > n))
            " */" '>)
         (progn
-          (error "Can't find next function declaration.")
+          (error "Can't find next function declaration")
           nil))))
   "Default JavaDoc-style template for function documentation.")
 
@@ -456,7 +459,7 @@ Key bindings:
                  "return " (p "Returns: ") > n))
            " */" '>)
         (progn
-          (error "Can't find next function declaraton.")
+          (error "Can't find next function declaraton")
           nil))))
   "Default Qt-style template for function documentation.")
 
@@ -475,7 +478,7 @@ Key bindings:
                  "return " (p "Returns: ") > n))
            "///" '>)
         (progn
-          (error "Can't find next function declaraton.")
+          (error "Can't find next function declaraton")
           nil))))
   "Default C++-style template for function documentation.")
 
@@ -494,13 +497,12 @@ Key bindings:
                  "return " (p "Returns: ") > n))
            "//!" '>)
         (progn
-          (error "Can't find next function declaraton.")
+          (error "Can't find next function declaraton")
           nil))))
   "Default C++!-style template for function documentation.")
 
 (defun doxymin-invalid-style ()
-  "Warn the user that he has set `doxymin-doxygen-style' to an invalid
-style."
+  "Warn the user that he has set `doxymin-doxygen-style' to an invalid style."
   (error (concat
           "Invalid `doxymin-doxygen-style': "
           doxymin-doxygen-style
@@ -509,7 +511,7 @@ style."
 ;; This should make it easier to add new templates and cut down
 ;; on copy-and-paste programming.
 (defun doxymin-call-template (template-name)
-  "Insert the given template."
+  "Insert the template denoted by TEMPLATE-NAME."
   (let* ((user-template-name (concat "doxymin-" template-name "-template"))
          (user-template (car (read-from-string user-template-name)))
          (default-template-name (concat "doxymin-"
@@ -532,13 +534,12 @@ style."
       (doxymin-invalid-style)))))
 
 (defun doxymin-insert-file-comment ()
-  "Inserts Doxygen documentation for the current file at current point."
+  "Insert Doxygen documentation for the current file at current point."
   (interactive "*")
   (doxymin-call-template "file-comment"))
 
 (defun doxymin-insert-function-comment ()
-  "Inserts Doxygen documentation for the next function declaration at
-current point."
+  "Insert Doxygen documentation for function declaration / definition at point."
   (interactive "*")
   (doxymin-call-template "function-comment"))
 
@@ -562,11 +563,11 @@ the comment's starting delimiter.")
 
 
 ;; These are helper functions that search for the next function
-;; declerations/definition and extract its name, return type and
+;; declarations/definition and extract its name, return type and
 ;; argument list.  Used for documenting functions.
 
 (defun doxymin-extract-args-list (args-string)
-  "Extracts the arguments from the given list (given as a string)."
+  "Extracts the arguments from ARGS-STRING."
   (cond
    ;; arg list is empty
    ((string-match "\\`[ \t\n]*\\'" args-string)
@@ -587,8 +588,7 @@ the comment's starting delimiter.")
 
 
 (defun doxymin-save-split (args-string)
-  "Splits a declaration list as string and returns list of single
-declarations."
+  "Split the declaration list ARGS-STRING and return list of single declarations."
   (let ((comma-pos (string-match "," args-string))
         (paren-pos (string-match "(" args-string)))
     (cond
@@ -642,7 +642,7 @@ declarations."
 ;; contain another level of parentheses.  E.g. for:
 ;; int f(int (*g)(int (*h)()))
 (defun doxymin-extract-args-list-helper (args-list)
-  "Recursively get names of arguments."
+  "Recursively get names of arguments in ARGS-LIST."
   (if args-list
       (if (string-match
            (concat
@@ -674,19 +674,20 @@ declarations."
         nil)))
 
 (defun doxymin-core-string (s)
-  "Returns the argument string with leading and trailing blank
-and new-line characters cut off."
+  "Trim superfluous whitespace from S."
   (string-match "\\`[ \t\n]*\\(.*?\\)[ \t\n]*\\'" s)
   (if (match-beginning 1)
       (substring s (match-beginning 1) (match-end 1))
     s))
 
 (defun doxymin--eol-is-semicolon-p ()
+  "Check if last character in line is a semicolon."
   (save-excursion
     (let ((eol (progn (end-of-line) (point))))
       (string= (buffer-substring-no-properties (- eol 1) eol) ";"))))
 
 (defun doxymin--get-throws-implementation (func-end)
+  "Extract all thrown exceptions inside function body until FUNC-END."
   (let ((throws (cl-loop while (re-search-forward "throw " func-end t)
                          collect
                          (buffer-substring-no-properties
@@ -701,7 +702,7 @@ and new-line characters cut off."
             throws)))
 
 (defun doxymin--get-throws ()
-  "returns the occurences of thrown exceptions"
+  "Return the occurences of thrown exceptions."
   (unless (doxymin--eol-is-semicolon-p)
     (save-excursion
       (let ((func-end (progn (re-search-forward "{" nil t)
@@ -713,11 +714,11 @@ and new-line characters cut off."
 
 
 (defun doxymin-find-next-func ()
-  "Returns a list describing next function declaration, or nil if not found.
+  "Return a list describing next function declaration, or nil if not found.
 
-(cdr (assoc (quote func) (doxymin-find-next-func))) -> function name (string).
-(cdr (assoc (quote args) (doxymin-find-next-func))) -> list of arguments.
-(cdr (assoc (quote return) (doxymin-find-next-func))) -> return type (string).
+\(cdr (assoc (quote func) (doxymin-find-next-func))) -> function name (string).
+\(cdr (assoc (quote args) (doxymin-find-next-func))) -> list of arguments.
+\(cdr (assoc (quote return) (doxymin-find-next-func))) -> return type (string).
 
 The argument list is a list of strings."
   (interactive)
