@@ -1,0 +1,17 @@
+* Doxymin
+Doxymin is a small emacs lisp package that allows the generation of doxygen
+style comments for functions and files via keystrokes. The idea is to make an
+upgrade to doxymacs hassle-free but provide the most commonly used functionality
+in a smaller form factor.
+
+** Note to doxymacs
+Doxymacs is an excellent package from which this one actually stems. If you are
+interested in having more features at your fingertips, make sure to pay
+https://github.com/pniedzielski/doxymacs a visit to see what could be in stock
+for you. The development on doxymacs has somewhat slowed down and because I
+wanted to get the functionality into Non-GNU Elpa, I decided to spin up this
+minimized kinda fork.
+
+The key benefit of doxymin is that it is easier to set up. Just install the
+package and you are done. With doxymacs you may need to set up an external xml
+parser if you want to use these features.
