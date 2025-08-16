@@ -1,7 +1,6 @@
 ;;; doxymin.el --- create doxygen style docs the easy way. -*- lexical-binding: t -*-
 ;;
 ;; Version 0.0.1
-;; Package-Requires: (())
 ;;
 ;; Copyright (C) 2025 Lorenz Schwab
 ;;
