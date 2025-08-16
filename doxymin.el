@@ -1,6 +1,9 @@
-;;; doxymin.el --- create doxygen style docs the easy way. -*- lexical-binding: t -*-
+;;; doxymin.el --- Create doxygen style docs the easy way -*- lexical-binding: t -*-
 ;;
-;; Version 0.0.1
+;; URL: https://gitlab.com/L0ren2/doxymin
+;; Version: 0.0.1
+;; Package-Requires: ((emacs "28.1"))
+;; Keywords: (abbref convenience docs)
 ;;
 ;; Copyright (C) 2025 Lorenz Schwab
 ;;
@@ -729,8 +732,8 @@ The argument list is a list of strings."
 
           ;; name
           "\\(\\([a-zA-Z0-9_~:<,>*&]\\|\\([ \t\n]+::[ \t\n]+\\)\\)+"
-          "\\(o?perator[ \t\n]*.[^(]*\\)?\\)[ \t\n]*("
-          ) nil t)
+          "\\(o?perator[ \t\n]*.[^(]*\\)?\\)[ \t\n]*(")
+         nil t)
 
         (let* ((func (buffer-substring (match-beginning 3) (match-end 3)))
                (args (buffer-substring (point) (progn
