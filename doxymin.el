@@ -53,6 +53,7 @@
 
 (provide 'doxymin)
 
+(require 'cl-lib)
 (require 'custom)
 (require 'tempo)
 
@@ -136,8 +137,7 @@ Example: \"void tVOID\"."
 
 ;; Minor mode implementation
 
-(defvar doxymin-mode nil "Nil disables doxymin, non-nil enables.")
-(make-variable-buffer-local 'doxymin-mode)
+(defvar-local doxymin-mode nil "Nil disables doxymin, non-nil enables.")
 
 (defun doxymin-mode (&optional arg)
   ;; All of the following text shows up in the "mode help" (C-h m)
@@ -178,13 +178,13 @@ Optional argument ARG if positive, enable `doxymin-mode'."
 
 ;; Keymap
 
-(defvar doxymin-mode-map (make-sparse-keymap)
+(defvar doxymin-mode-map
+  (funcall (lambda ()
+    (let ((km (make-sparse-keymap)))
+      (define-key km "\C-cdf" #'doxymin-insert-function-comment)
+      (define-key km "\C-cdi" #'doxymin-insert-file-comment)
+      km)))
   "Keymap for doxymin minor mode.")
-
-(define-key doxymin-mode-map "\C-cdf"
-            'doxymin-insert-function-comment)
-(define-key doxymin-mode-map "\C-cdi"
-            'doxymin-insert-file-comment)
 
 ;;;###autoload
 (or (assoc 'doxymin-mode minor-mode-alist)
@@ -620,7 +620,7 @@ the comment's starting delimiter.")
                 (forward-char 1)
                 (cond
                  ;; end of buffer: exit
-                 ((= (point) (point-max)) (setq exit t))
+                 ((eobp) (setq exit t))
                  ;; decrease depth counter
                  ((looking-at ")")        (setq depth (1- depth)))
                  ;; increase depth counter
@@ -685,7 +685,7 @@ the comment's starting delimiter.")
 (defun doxymin--eol-is-semicolon-p ()
   "Check if last character in line is a semicolon."
   (save-excursion
-    (let ((eol (progn (end-of-line) (point))))
+    (let ((eol (line-end-position)))
       (string= (buffer-substring-no-properties (- eol 1) eol) ";"))))
 
 (defun doxymin--get-throws-implementation (func-end)
