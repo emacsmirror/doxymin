@@ -40,8 +40,8 @@
 ;;   in your .emacs.
 ;;
 ;; - Default key bindings are:
-;;   - C-c d f will insert a Doxygen comment for the next function.
-;;   - C-c d i will insert a Doxygen comment for the current file.
+;;   - C-x C-d f will insert a Doxygen comment for the next function.
+;;   - C-x C-d i will insert a Doxygen comment for the current file.
 ;;
 ;; Doxymin has been tested on and works with:
 ;; - GNU Emacs 30.1
@@ -181,8 +181,8 @@ Optional argument ARG if positive, enable `doxymin-mode'."
 (defvar doxymin-mode-map
   (funcall (lambda ()
     (let ((km (make-sparse-keymap)))
-      (define-key km "\C-cdf" #'doxymin-insert-function-comment)
-      (define-key km "\C-cdi" #'doxymin-insert-file-comment)
+      (define-key km (kbd "C-x C-d f") #'doxymin-insert-function-comment)
+      (define-key km (kbd "C-x C-d i") #'doxymin-insert-file-comment)
       km)))
   "Keymap for doxymin minor mode.")
 
