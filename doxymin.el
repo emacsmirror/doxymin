@@ -30,7 +30,10 @@
 
 ;;; Commentary:
 ;;
-;; - Put (require 'doxymin) in your .emacs
+;; Minor mode for creating Doxygen documentation.
+;; Doxymin allows you to generate doxygen style comments for your C functions.
+;; It also works for C++ and it might work for Java and C#. Technically should
+;; work for all functions of languages using curly braces as delimiters.
 ;;
 ;; - Invoke doxymin-mode with M-x doxymin-mode.  To have doxymin-mode
 ;;   invoked automatically when in C mode, put
@@ -137,10 +140,8 @@ Example: \"void tVOID\"."
 
 ;; Minor mode implementation
 
-(defvar-local doxymin-mode nil "Nil disables doxymin, non-nil enables.")
-
-(defun doxymin-mode (&optional arg)
-  ;; All of the following text shows up in the "mode help" (C-h m)
+;;;###autoload
+(define-minor-mode doxymin-mode
   "Minor mode for creating Doxygen documentation.
 To submit a problem report, request a feature or get support, please
 open an issue at https://gitlab.com/L0ren2/doxymin
@@ -179,11 +180,10 @@ Optional argument ARG if positive, enable `doxymin-mode'."
 ;; Keymap
 
 (defvar doxymin-mode-map
-  (funcall (lambda ()
-    (let ((km (make-sparse-keymap)))
-      (define-key km (kbd "C-x C-d f") #'doxymin-insert-function-comment)
-      (define-key km (kbd "C-x C-d i") #'doxymin-insert-file-comment)
-      km)))
+  (let ((km (make-sparse-keymap)))
+    (define-key km (kbd "C-x C-d f") #'doxymin-insert-function-comment)
+    (define-key km (kbd "C-x C-d i") #'doxymin-insert-file-comment)
+    km)
   "Keymap for doxymin minor mode.")
 
 ;;;###autoload
