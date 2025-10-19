@@ -1,7 +1,7 @@
 ;;; doxymin.el --- Create doxygen style docs the easy way -*- lexical-binding: t -*-
 ;;
 ;; URL: https://gitlab.com/L0ren2/doxymin
-;; Version: 0.0.1
+;; Version: 0.0.3
 ;; Package-Requires: ((emacs "28.1"))
 ;; Keywords: (abbref convenience docs)
 ;;
@@ -60,7 +60,7 @@
 (require 'custom)
 (require 'tempo)
 
-(defconst doxymin-version "0.0.1"
+(defconst doxymin-version "0.0.3"
   "Doxymin version number.")
 (defun doxymin-version ()
   "Report the current version of doxymin in the minibuffer."
