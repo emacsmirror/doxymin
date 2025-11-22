@@ -150,32 +150,25 @@ To see what version of doxymin you are running, enter
 `\\[doxymin-version]'.
 
 Key bindings:
-\\{doxymin-mode-map}
-Optional argument ARG if positive, enable `doxymin-mode'."
-  (interactive "P")
-  (setq doxymin-mode
-        (if (null arg)
-            ;; Toggle mode
-            (not doxymin-mode)
-          ;; Enable/Disable according to arg
-          (> (prefix-numeric-value arg) 0)))
-  (when doxymin-mode
-    (when (boundp 'filladapt-token-table)
-      ;; add tokens to filladapt to match doxygen markup
-      (let ((bullet-regexp (concat "[@\\]"
-                                   "\\(param\\(?:\\s-*"
-                                   "\\[\\(?:in\\|out\\|in,out\\)\\]\\)?"
-                                   "\\s-+\\sw+"
-                                   "\\|tparam\\s-+\\sw+"
-                                   "\\|return\\|attention\\|note"
-                                   "\\|brief\\|li\\|arg\\|remarks"
-                                   "\\|invariant\\|post\\|pre"
-                                   "\\|todo\\|warning\\|bug"
-                                   "\\|deprecated\\|since\\|test\\)")))
-        (unless (assoc bullet-regexp filladapt-token-table)
-          (setq filladapt-token-table
-                (append filladapt-token-table
-                        (list (list bullet-regexp 'bullet)))))))))
+\\{doxymin-mode-map}"
+  :dummy nil
+
+  (when (boundp 'filladapt-token-table)
+    ;; add tokens to filladapt to match doxygen markup
+    (let ((bullet-regexp (concat "[@\\]"
+                                 "\\(param\\(?:\\s-*"
+                                 "\\[\\(?:in\\|out\\|in,out\\)\\]\\)?"
+                                 "\\s-+\\sw+"
+                                 "\\|tparam\\s-+\\sw+"
+                                 "\\|return\\|attention\\|note"
+                                 "\\|brief\\|li\\|arg\\|remarks"
+                                 "\\|invariant\\|post\\|pre"
+                                 "\\|todo\\|warning\\|bug"
+                                 "\\|deprecated\\|since\\|test\\)")))
+      (unless (assoc bullet-regexp filladapt-token-table)
+        (setq filladapt-token-table
+              (append filladapt-token-table
+                      (list (list bullet-regexp 'bullet))))))))
 
 ;; Keymap
 
